@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="Simulador de sistema operativo en C" width="100%" />
+</p>
+
 # Simulador de sistema operativo
 
 Simulación en C del corazón de un sistema operativo: cómo se crean, planifican, ejecutan, bloquean y terminan los procesos, cómo se reparte la memoria y cómo se distribuye el trabajo entre varias computadoras. Corre en la terminal de Linux y muestra en vivo el estado del sistema ciclo a ciclo.
