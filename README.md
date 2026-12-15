@@ -67,6 +67,6 @@ El código sigue un esquema modelo–vista–controlador:
 Proyecto académico del curso de Sistemas Operativos, desarrollado en equipo durante mis estudios de Ingeniería en Sistemas (ya graduado del diplomado).
 
 **Equipo**
-- [Denilson Quesada Chaves](https://github.com/D3QU3CH)
+- [Denilson Quesada Chaves](https://github.com/DenilsonCR)
 - [Andrés](https://github.com/baltodanoandres18-create)
 - [Junior Rivas](https://github.com/juniorrivas08)
