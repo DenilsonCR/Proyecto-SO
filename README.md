@@ -1,76 +1,78 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Simulador de sistema operativo en C" width="100%" />
+  <img src="docs/banner.svg" alt="Operating system simulator in C" width="100%" />
 </p>
 
-# Simulador de sistema operativo
+**English** | [Español](README.es.md)
 
-Simulación en C del corazón de un sistema operativo: cómo se crean, planifican, ejecutan, bloquean y terminan los procesos, cómo se reparte la memoria y cómo se distribuye el trabajo entre varias computadoras. Corre en la terminal de Linux y muestra en vivo el estado del sistema ciclo a ciclo.
+# Operating System Simulator
 
-## Qué simula
+A simulation in C of the core of an operating system: how processes are created, scheduled, run, blocked and terminated, how memory is allocated and how work is distributed across several computers. It runs in the Linux terminal and shows the state of the system live, cycle by cycle.
 
-**Procesos y planificación**
-- 250 procesos, cada uno con su **bloque de control (BCP)** de 25 campos: tiempos de llegada, espera, respuesta y retorno, ráfagas, cambios de contexto, fallos de página, etc.
-- Estados **listo → ejecutando → espera de E/S → terminado**, con cola de listos y colas de E/S.
-- Dos algoritmos intercambiables en caliente: **FCFS** y **Round Robin**, con ajuste automático del *quantum*.
-- Procesos **apropiativos** y procesos **privilegiados** que pasan al frente de la cola.
-- Detección de **envejecimiento** (los 5 procesos más rezagados) y de los que más CPU desperdician.
+## What it simulates
 
-**Entrada/salida y bloqueos**
-- Cuatro dispositivos con distinta velocidad (disco, pantalla, teclado, impresora). Los procesos se bloquean al pedir E/S y vuelven a la cola de listos al terminar.
+**Processes and scheduling**
+- 250 processes, each with its **process control block (PCB)** of 25 fields: arrival, waiting, response and turnaround times, bursts, context switches, page faults, and more.
+- States **ready → running → I/O wait → terminated**, with a ready queue and I/O queues.
+- Two algorithms that can be swapped at runtime: **FCFS** and **Round Robin**, with automatic *quantum* adjustment.
+- **Preemptive** processes and **privileged** processes that move to the front of the queue.
+- Detection of **aging** (the 5 most starved processes) and of those that waste the most CPU.
 
-**Memoria**
-- Asignación con el **sistema Buddy** sobre 8 MB, midiendo el desperdicio interno.
-- **Paginación** con reemplazo **NRU** (bits de referencia y modificación) y área de **SWAP**.
+**Input/output and blocking**
+- Four devices with different speeds (disk, screen, keyboard, printer). Processes block when they request I/O and return to the ready queue when it finishes.
 
-**Concurrencia y procesamiento distribuido**
-- Hilos con `pthread` y exclusión mutua para el estado compartido.
-- Modelo **maestro–esclavo con PVM**: el maestro reparte los procesos entre esclavos en otras máquinas de la red, que calculan estadísticas y la simulación de Round Robin en paralelo.
+**Memory**
+- Allocation with the **Buddy system** over 8 MB, measuring internal waste.
+- **Paging** with **NRU** replacement (reference and modified bits) and a **SWAP** area.
 
-**Registro**
-- Guarda los BCP y las 20 variables globales del sistema en `bcps.log` y `variables.log`.
+**Concurrency and distributed processing**
+- Threads with `pthread` and mutual exclusion for shared state.
+- **Master–slave model with PVM**: the master distributes processes among slaves on other machines of the network, which compute statistics and the Round Robin simulation in parallel.
 
-## Controles
+**Logging**
+- Saves the PCBs and the 20 global system variables in `bcps.log` and `variables.log`.
 
-| Tecla | Acción |
+## Controls
+
+| Key | Action |
 |---|---|
-| `X` | Cambiar entre FCFS y Round Robin (pide el *quantum*) |
-| `A` | Ver los procesos más rezagados y privilegiar uno |
-| `Q` | Salir |
+| `X` | Switch between FCFS and Round Robin (asks for the *quantum*) |
+| `A` | See the most starved processes and privilege one |
+| `Q` | Quit |
 
-## Cómo compilar y ejecutar
+## How to build and run
 
-Requiere Linux, `gcc` y [PVM 3](https://www.netlib.org/pvm3/) instalado (ajusta las rutas de `-I` y `-L` a tu instalación).
+Requires Linux, `gcc` and [PVM 3](https://www.netlib.org/pvm3/) installed (adjust the `-I` and `-L` paths to your installation).
 
 ```bash
 cd proyecto_cpu_2
 
-# Esclavo (se copia a ~/pvm3/bin/LINUX64 en cada máquina del clúster)
+# Slave (copied to ~/pvm3/bin/LINUX64 on every machine of the cluster)
 gcc slave.c -o slave -lpvm3 -I$HOME/pvm3/include -L$HOME/pvm3/lib/LINUX64
 cp -f slave ~/pvm3/bin/LINUX64/
 
-# Simulador
+# Simulator
 gcc modelo.c controlador.c vista.c master.c main.c -o simulador -lpthread -lpvm3 \
     -I$HOME/pvm3/include -L$HOME/pvm3/lib/LINUX64
 ./simulador
 ```
 
-## Estructura
+## Structure
 
-El código sigue un esquema modelo–vista–controlador:
+The code follows a model–view–controller scheme:
 
-| Archivo | Responsabilidad |
+| File | Responsibility |
 |---|---|
-| `modelo.c/.h` | Procesos, BCP, colas, memoria Buddy, paginación y SWAP |
-| `controlador.c/.h` | Planificación (FCFS, RR), E/S, teclado y registro |
-| `vista.c/.h` | Salida en la terminal |
-| `master.c/.h`, `slave.c/.h` | Reparto del trabajo con PVM |
-| `main.c` | Ciclo principal de la simulación |
+| `modelo.c/.h` | Processes, PCBs, queues, Buddy memory, paging and SWAP |
+| `controlador.c/.h` | Scheduling (FCFS, RR), I/O, keyboard and logging |
+| `vista.c/.h` | Terminal output |
+| `master.c/.h`, `slave.c/.h` | Work distribution with PVM |
+| `main.c` | Main simulation loop |
 
-## Contexto
+## Context
 
-Proyecto académico del curso de Sistemas Operativos, desarrollado en equipo durante mis estudios de Ingeniería en Sistemas (ya graduado del diplomado).
+An academic project for the Operating Systems course, developed as a team during my Systems Engineering studies (diploma already completed).
 
-**Equipo**
+**Team**
 - [Denilson Quesada Chaves](https://github.com/DenilsonCR)
 - [Andrés](https://github.com/baltodanoandres18-create)
 - [Junior Rivas](https://github.com/juniorrivas08)
